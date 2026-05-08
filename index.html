@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Teka-Teki Receh - Auto Bener Kalo Ada Kata Kunci</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0e27;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .game-container {
+            max-width: 600px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: #1e2a5e;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #fff;
+            font-size: 1.6em;
+        }
+
+        .header p {
+            color: #b0c4ff;
+            font-size: 0.8em;
+            margin-top: 5px;
+        }
+
+        .score-board {
+            background: #16213e;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #fff;
+        }
+
+        .score-box {
+            background: #e94560;
+            padding: 5px 20px;
+            border-radius: 30px;
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+
+        .question-counter {
+            background: #0f3460;
+            padding: 5px 15px;
+            border-radius: 30px;
+            font-size: 0.9em;
+        }
+
+        .question-area {
+            padding: 30px 25px;
+            background: #fff;
+        }
+
+        .question-card {
+            text-align: center;
+        }
+
+        .question-text {
+            color: #1e2a5e;
+            font-size: 1.4em;
+            line-height: 1.4;
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .answer-input {
+            flex: 1;
+            padding: 14px;
+            font-size: 1em;
+            border: 2px solid #ddd;
+            background: #f9f9f9;
+            border-radius: 12px;
+            outline: none;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .answer-input:focus {
+            border-color: #e94560;
+        }
+
+        .submit-btn {
+            background: #e94560;
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            font-size: 1em;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .submit-btn:hover {
+            background: #c73e56;
+            transform: scale(1.02);
+        }
+
+        .feedback {
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: bold;
+            margin-top: 15px;
+            display: none;
+            font-size: 1.1em;
+        }
+
+        .feedback.show {
+            display: block;
+        }
+
+        .feedback.wrong {
+            background: #ffe0e0;
+            border: 2px solid #e94560;
+            color: #c73e56;
+            animation: shakeAnim 0.5s ease-in-out;
+        }
+
+        .feedback.correct {
+            background: #e0ffe0;
+            border: 2px solid #4caf50;
+            color: #2e7d32;
+        }
+
+        @keyframes shakeAnim {
+            0% { transform: translateX(0); }
+            20% { transform: translateX(-12px); }
+            40% { transform: translateX(12px); }
+            60% { transform: translateX(-6px); }
+            80% { transform: translateX(6px); }
+            100% { transform: translateX(0); }
+        }
+
+        .shake-card {
+            animation: cardShake 0.4s ease-in-out;
+        }
+
+        @keyframes cardShake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            50% { transform: translateX(10px); }
+            75% { transform: translateX(-5px); }
+            100% { transform: translateX(0); }
+        }
+
+        .shake-input {
+            animation: inputShake 0.3s ease-in-out;
+            border-color: #e94560 !important;
+            background: #fff0f0 !important;
+        }
+
+        @keyframes inputShake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+            100% { transform: translateX(0); }
+        }
+
+        .next-btn {
+            background: #1e2a5e;
+            color: white;
+            border: none;
+            padding: 12px;
+            font-size: 1em;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .next-btn.show {
+            display: block;
+        }
+
+        .reset-btn {
+            background: #16213e;
+            color: white;
+            border: none;
+            padding: 12px;
+            margin: 0 25px 25px 25px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            width: calc(100% - 50px);
+            transition: all 0.3s;
+        }
+
+        .reset-btn:hover {
+            background: #0f3460;
+        }
+
+        .footer {
+            background: #f0f0f0;
+            padding: 12px;
+            text-align: center;
+            color: #666;
+            font-size: 0.7em;
+        }
+
+        .rocket {
+            position: fixed;
+            bottom: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 70px;
+            z-index: 1000;
+            pointer-events: none;
+            animation: flyRocket 3.5s ease-out forwards;
+        }
+
+        @keyframes flyRocket {
+            0% {
+                bottom: -100px;
+                opacity: 1;
+                transform: translateX(-50%) rotate(0deg);
+            }
+            20% {
+                transform: translateX(-50%) rotate(-5deg);
+            }
+            40% {
+                transform: translateX(-50%) rotate(5deg);
+            }
+            100% {
+                bottom: 110%;
+                opacity: 0;
+                transform: translateX(-50%) rotate(0deg);
+            }
+        }
+
+        .fire-particle {
+            position: fixed;
+            width: 5px;
+            height: 5px;
+            background: #ff6600;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 999;
+            animation: fireUp 2.5s ease-out forwards;
+        }
+
+        @keyframes fireUp {
+            0% {
+                bottom: -20px;
+                opacity: 1;
+            }
+            100% {
+                bottom: 120%;
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <div class="header">
+        <h1>🚀 TEKA-TEKI RECEH 🚀</h1>
+        <p>Jawab pake kata kunci aja udah bener! 🤪</p>
+    </div>
+
+    <div class="score-board">
+        <span>🏆 SKOR</span>
+        <div class="score-box" id="score">0</div>
+        <div class="question-counter" id="questionCount">Soal 1/51</div>
+    </div>
+
+    <div class="question-area">
+        <div class="question-card" id="questionCard">
+            <div class="question-text" id="questionText">
+                Loading...
+            </div>
+
+            <div class="input-area">
+                <input type="text" id="answerInput" class="answer-input" placeholder="Ketik kata kunci aja..." autocomplete="off">
+                <button id="submitBtn" class="submit-btn">🔫 JAWAB</button>
+            </div>
+            <div id="feedback" class="feedback"></div>
+            <button id="nextBtn" class="next-btn">🎲 LANJUT ➡</button>
+        </div>
+    </div>
+
+    <button id="resetBtn" class="reset-btn">🔄 RESET GAME</button>
+    <div class="footer">
+        💡 CUKUP KETIK KATA KUNCI NYA AJA! • Contoh: "banteng", "zomblo"
+    </div>
+</div>
+
+<script>
+    const questions = [
+        // SOAL LAMA
+        { text: "Kenapa zombie kalau nyerang bareng-bareng?", answer: "karena kalau sendirian namanya zomblo", keywords: ["zomblo"] },
+        { text: "Ban apa yang ada di atas pohon?", answer: "banteng", keywords: ["banteng"] },
+        { text: "Kenapa nyamuk bunyinya 'nging'?", answer: "karena kalau ngong berarti motor", keywords: ["ngong", "motor"] },
+        { text: "Hewan apa yang tidak boleh diinjak?", answer: "kura-kura ninja", keywords: ["kura", "ninja"] },
+        { text: "Sepatu apa yang bisa buat masak?", answer: "sepatula", keywords: ["sepatula"] },
+        { text: "Buah apa yang bisa menampung banyak barang?", answer: "klengkeng", keywords: ["klengkeng"] },
+        { text: "Apa yang luarnya mulus dalamnya bergerigi?", answer: "orang makan jagung", keywords: ["jagung"] },
+        { text: "Kenapa air laut asin?", answer: "karena ikannya pada keringetan dikejar nelayan", keywords: ["keringetan"] },
+        { text: "Ayam apa yang paling besar?", answer: "ayam semesta", keywords: ["semesta"] },
+        { text: "Buah apa yang cocok buat jomblo?", answer: "buahagia", keywords: ["buahagia", "bahagia"] },
+        { text: "Benda apa yang kalau dipotong malah jadi lebih tinggi?", answer: "celana panjang", keywords: ["celana"] },
+        { text: "Negara apa yang siap hujan?", answer: "swedia payung sebelum hujan", keywords: ["swedia"] },
+        { text: "Ikan apa yang suka berhenti?", answer: "ikan pause", keywords: ["pause"] },
+        { text: "Susu apa yang bikin lelah?", answer: "susudah muter-muter kota", keywords: ["susudah"] },
+        { text: "Penyanyi yang suka turun ke jalan?", answer: "bondan prakoso", keywords: ["bondan"] },
+        { text: "Kenapa pohon kelapa di depan rumah harus ditebang?", answer: "karena kalau dicabut berat", keywords: ["dicabut"] },
+        { text: "Sabun apa yang paling genit?", answer: "sabun colek", keywords: ["colek"] },
+        { text: "Apa bedanya kamu sama jam dinding?", answer: "jam dinding muter di angka, kamu muter di pikiran", keywords: ["muter"] },
+        { text: "Menteri apa yang paling hobi jualan?", answer: "mentering dagangannya", keywords: ["mentering"] },
+        { text: "Kota apa yang selalu bergetar?", answer: "tasikmalaya", keywords: ["tasik"] },
+        { text: "Kuping apa yang bisa dimakan?", answer: "kuping gajah", keywords: ["kuping"] },
+        { text: "Burung apa yang hobi ke salon?", answer: "burung kakak tua", keywords: ["kakak tua"] },
+        { text: "Penyanyi luar negeri yang susah nelan?", answer: "ed sered", keywords: ["ed sered"] },
+        { text: "Sayur, sayur apa yang bisa nyanyi?", answer: "kolplay", keywords: ["kolplay"] },
+        { text: "Gajah apa yang paling baik hati?", answer: "gajahat", keywords: ["gajahat"] },
+        { text: "Ikan apa yang matanya banyak banget?", answer: "ikan teri satu kilo", keywords: ["teri"] },
+        { text: "Lemari apa yang bisa masuk kantong?", answer: "lemaribu", keywords: ["lemaribu"] },
+        { text: "Kenapa matahari tenggelam?", answer: "karena nggak bisa berenang", keywords: ["berenang"] },
+        { text: "Sandal apa yang paling enak?", answer: "sandal terasi", keywords: ["terasi"] },
+        { text: "Kebo apa yang bikin kita capek?", answer: "kebogor", keywords: ["kebogor"] },
+        { text: "Binatang apa yang selalu untung?", answer: "laba-laba", keywords: ["laba"] },
+        { text: "Tukang apa yang kalau dipanggil mengoknya ke atas?", answer: "tukang gali sumur", keywords: ["gali sumur"] },
+        { text: "Apa yang dipukul tambah enak?", answer: "sambal", keywords: ["sambal"] },
+        { text: "Hewan apa yang dikasih obat malah mati?", answer: "nyamuk", keywords: ["nyamuk"] },
+        { text: "Bagaimana cara menyimpan susu agar tidak basi?", answer: "tetap dalam sapi", keywords: ["dalam sapi"] },
+        { text: "Putih, hitam, merah, apa hayo?", answer: "zebra abis dikerokin", keywords: ["zebra"] },
+        { text: "Jika 1 telur direbus 10 menit, 5 telur berapa menit?", answer: "10 menit", keywords: ["10", "sepuluh"] },
+        { text: "Lampu apa yang kalau dipecahin keluar orang?", answer: "lampu tetangga", keywords: ["tetangga"] },
+        { text: "Apa persamaan antara tiang listrik dan gajah?", answer: "sama-sama nggak bisa terbang", keywords: ["terbang"] },
+        { text: "Hewan apa yang kalau tidur selalu memakai sepatu?", answer: "kuda", keywords: ["kuda"] },
+        { text: "Besi 100 kg dengan kapas 100 kg kalo dijatuhkan ke kaki saktian mana?", answer: "saktian kaki kita", keywords: ["kaki"] },
+        { text: "Orang apa yang ditembak gak mati?", answer: "orang botak", keywords: ["botak"] },
+        { text: "Ditutup jadi tongkat, dibuka jadi tenda. Apakah itu?", answer: "payung", keywords: ["payung"] },
+        { text: "Ban apa yang bisa dimakan?", answer: "bandeng", keywords: ["bandeng"] },
+        { text: "Makan rujak enaknya pake apa?", answer: "pake tangan", keywords: ["tangan"] },
+        
+        // SOAL BARU
+        { text: "Kenapa Nyi Roro Kidul berenangnya ke tengah?", answer: "karena kalo ke kiri namanya nyi roro kidal", keywords: ["kidal"] },
+        { text: "Hewan apa yang peduli rambu lalulintas?", answer: "unta", keywords: ["unta"] },
+        { text: "Kenapa air mata warnanya bening?", answer: "karena kalo ijo air matcha", keywords: ["matcha"] },
+        { text: "Roti roti apa yang suka mencuri?", answer: "jambread", keywords: ["jambread"] },
+        { text: "Kenapa ginjal ada dua?", answer: "karena kalau 1 ganjil dan 3 ganjar", keywords: ["ganjil", "ganjar"] },
+        { text: "Susu apa yang selalu telat?", answer: "susu keDELAY", keywords: ["delay"] }
+    ];
+
+    let shuffledQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let answered = false;
+
+    function launchRocket() {
+        const rocket = document.createElement('div');
+        rocket.className = 'rocket';
+        rocket.innerHTML = '🚀✨🚀';
+        document.body.appendChild(rocket);
+        
+        for (let i = 0; i < 40; i++) {
+            setTimeout(() => {
+                const particle = document.createElement('div');
+                particle.className = 'fire-particle';
+                particle.style.left = Math.random() * window.innerWidth + 'px';
+                particle.style.bottom = '-20px';
+                particle.style.width = Math.random() * 8 + 3 + 'px';
+                particle.style.height = particle.style.width;
+                particle.style.background = `hsl(${Math.random() * 40 + 15}, 100%, 55%)`;
+                document.body.appendChild(particle);
+                setTimeout(() => particle.remove(), 2500);
+            }, i * 40);
+        }
+        setTimeout(() => rocket.remove(), 3500);
+    }
+
+    function shakeCard() {
+        const card = document.getElementById('questionCard');
+        card.classList.add('shake-card');
+        setTimeout(() => card.classList.remove('shake-card'), 400);
+    }
+
+    function shakeInput() {
+        const input = document.getElementById('answerInput');
+        input.classList.add('shake-input');
+        setTimeout(() => input.classList.remove('shake-input'), 300);
+    }
+
+    function doWrongAnimation() {
+        shakeCard();
+        shakeInput();
+    }
+
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    function checkAnswer(userAnswer, q) {
+        const userLower = userAnswer.toLowerCase().trim();
+        for (let keyword of q.keywords) {
+            if (userLower.includes(keyword.toLowerCase())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    function loadQuestion() {
+        if (currentIndex >= shuffledQuestions.length) {
+            document.getElementById('questionText').innerHTML = "🎉 SELESAI! LU HEBAT! 🎉";
+            document.getElementById('answerInput').disabled = true;
+            document.getElementById('submitBtn').disabled = true;
+            document.getElementById('nextBtn').style.display = 'none';
+            document.getElementById('feedback').innerHTML = `✨ SKOR AKHIR: ${score}/${shuffledQuestions.length} ✨<br>Klik RESET buat main lagi! ✨`;
+            document.getElementById('feedback').className = 'feedback show correct';
+            return;
+        }
+        const q = shuffledQuestions[currentIndex];
+        document.getElementById('questionText').innerHTML = q.text;
+        document.getElementById('answerInput').value = '';
+        document.getElementById('answerInput').disabled = false;
+        document.getElementById('submitBtn').disabled = false;
+        document.getElementById('feedback').className = 'feedback';
+        document.getElementById('feedback').style.display = 'none';
+        document.getElementById('nextBtn').style.display = 'none';
+        answered = false;
+        document.getElementById('questionCount').innerHTML = `Soal ${currentIndex+1}/${shuffledQuestions.length}`;
+        document.getElementById('answerInput').focus();
+    }
+
+    function showFeedback(message, isCorrect, answerText = null, userAnswer = null) {
+        const feedbackDiv = document.getElementById('feedback');
+        
+        if (isCorrect) {
+            let displayMessage = `✅ ${message} ✅`;
+            if (answerText) {
+                displayMessage = `✅ ${message} ✅<br>📝 Jawaban: "${answerText}"<br>🎉 Lanjut ke soal berikutnya! 🎉`;
+            }
+            feedbackDiv.innerHTML = displayMessage;
+            feedbackDiv.className = `feedback show correct`;
+            
+            // AUTO FILL JAWABAN KE KOLOM INPUT (KAYA PAS SALAH)
+            if (answerText) {
+                document.getElementById('answerInput').value = answerText;
+            }
+        } else {
+            feedbackDiv.innerHTML = `❌ ${message} ❌`;
+            feedbackDiv.className = `feedback show wrong`;
+            doWrongAnimation();
+            
+            if (answerText) {
+                setTimeout(() => {
+                    document.getElementById('answerInput').value = answerText;
+                    document.getElementById('answerInput').disabled = true;
+                    document.getElementById('submitBtn').disabled = true;
+                    document.getElementById('nextBtn').style.display = 'block';
+                    answered = true;
+                    
+                    feedbackDiv.innerHTML = `❌ Maaf jawaban kamu belum tepat nih 😅😁 Semangat yaa 👋 ❌<br>📝 Jawaban: "${answerText}"<br>🤪 Masa gini doang ga bisa sih 🫢🤪`;
+                }, 500);
+            }
+            return;
+        }
+        
+        if (isCorrect) {
+            score++;
+            document.getElementById('score').innerText = score;
+            document.getElementById('nextBtn').style.display = 'block';
+            document.getElementById('answerInput').disabled = true;
+            document.getElementById('submitBtn').disabled = true;
+            answered = true;
+            launchRocket();
+            
+            if (score % 5 === 0 && score > 0) {
+                setTimeout(() => {
+                    const fb = document.getElementById('feedback');
+                    fb.innerHTML += `<br>🎉 ${score} POIN! LU JAGO RECEH! 🎉`;
+                }, 800);
+            }
+        }
+    }
+
+    function submitAnswer() {
+        if (answered) {
+            showFeedback("Udah dijawab! Pencet LANJUT!", false);
+            return;
+        }
+        
+        const userAnswer = document.getElementById('answerInput').value.trim();
+        if (userAnswer === "") {
+            showFeedback("Isi dulu jawabannya ya! Gak boleh kosong 😅", false);
+            return;
+        }
+        
+        const q = shuffledQuestions[currentIndex];
+        
+        if (checkAnswer(userAnswer, q)) {
+            // KALO BENER, TAMPILIN JAWABAN + AUTO FILL KE KOLOM
+            showFeedback("Selamat jawaban kamu benar ✅🤩🥳", true, q.answer, userAnswer);
+        } else {
+            showFeedback("Maaf jawaban kamu belum tepat nih 😅😁 Semangat yaa 👋", false, q.answer, userAnswer);
+        }
+    }
+
+    function nextQuestion() {
+        if (!answered) {
+            showFeedback("Jawab dulu yaa!", false);
+            return;
+        }
+        currentIndex++;
+        loadQuestion();
+    }
+
+    function resetGame() {
+        shuffledQuestions = shuffleArray([...questions]);
+        currentIndex = 0;
+        score = 0;
+        answered = false;
+        document.getElementById('score').innerText = "0";
+        loadQuestion();
+    }
+
+    document.getElementById('submitBtn').onclick = submitAnswer;
+    document.getElementById('nextBtn').onclick = nextQuestion;
+    document.getElementById('resetBtn').onclick = resetGame;
+    document.getElementById('answerInput').onkeypress = (e) => {
+        if (e.key === 'Enter') submitAnswer();
+    };
+
+    resetGame();
+</script>
+</body>
+</html>
